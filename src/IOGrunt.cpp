@@ -147,6 +147,7 @@ Grunt::Grunt()
 	data_size = 0;
 	read_data = NULL;
 	write_data = NULL;
+	saved_write_data_pointer = NULL;
 	prepare_thread = NULL;
 	targets = NULL;
 }
@@ -163,6 +164,9 @@ Grunt::~Grunt()
 	Size_Target_Array(0);
 
 	// Release grunt's I/O data buffers if they are in use.
+	// write_data may point into the shared random data buffer (full random
+	// data pattern), so always free the buffer that was actually allocated.
+	write_data = saved_write_data_pointer;
 	if (data_size)
 #if defined(IOMTR_OSFAMILY_NETWARE)
 	NXMemFree(read_data);
@@ -616,6 +620,8 @@ BOOL Grunt::Set_Access(const Test_Spec * spec)
 		return FALSE;
 	}
 
+	// See ~Grunt(): restore the allocated pointer before freeing it.
+	write_data = saved_write_data_pointer;
 #if defined(IOMTR_OSFAMILY_NETWARE)
 	if (write_data) {
 		NXMemFree(write_data);

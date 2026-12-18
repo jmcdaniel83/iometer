@@ -41,7 +41,12 @@ def main() -> int:
     print(f"Connected: {i['name']} (Dynamo {i['version']}, {i['cpus']} CPUs)")
     try:
         disks, _, _ = b.report_targets()
-        fs = [d for d in disks if d.name.split(" [")[0] == a.mount]
+        # Linux names look like '/mnt/data [ext4]'; Windows ones start with the drive
+        # letter, e.g. 'C: "Windows"'. Match the part before the decoration.
+        def base_name(n: str) -> str:
+            return n.split(" [")[0].split(' "')[0].strip()
+        want = a.mount.rstrip("\\") if len(a.mount) > 1 else a.mount
+        fs = [d for d in disks if base_name(d.name).rstrip("\\") == want]
         if not fs:
             print("No filesystem called", a.mount, "- Dynamo sees:")
             for d in disks:

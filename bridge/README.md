@@ -9,27 +9,36 @@ Windows-only MFC GUI's networking. This is the backend a new UI would sit on.
 |---|---|
 | `dynamo_bridge.py` | The bridge: login, list drives, add workers, set workloads and targets, prepare test files, start/stop, live and final results |
 | `run_benchmark.py` | Command-line runner for one test, printing per-second numbers (what the Live run screen would show) |
+| `ci_smoke.py` | Runs a 5-second benchmark end to end (bridge + real Dynamo); used by CI |
 | `layout.cpp` | Prints the exact byte layout of Dynamo's protocol structs as JSON, from Dynamo's own headers |
 | `layout-linux-x86_64.json` | Output of `layout.cpp` for the Linux x86-64 Dynamo build |
 
-## Quick start (Linux)
+## Quick start
+
+Build Dynamo and the layout generator with CMake (Linux needs `libaio-dev`;
+Windows needs Visual Studio 2022 with the C++ workload):
 
 ```sh
-# build Dynamo (needs libaio-dev), from the repository root
-make -C src -f Makefile-Linux.x86_64 dynamo
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+```
 
-# generate the layout for that build (same flags as the Makefile)
+Binaries land in `build/bin` (`build/bin/Release` with Visual Studio). Generate the
+layout for that build, then run a test:
+
+```sh
 cd bridge
-g++ -D_GNU_SOURCE -DIOMTR_OSFAMILY_UNIX -DIOMTR_OS_LINUX -DIOMTR_CPU_X86_64 \
-    -DIOMTR_SETTING_GCC_M64 -D_FILE_OFFSET_BITS=64 -DNOMINMAX \
-    -DUSE_NEW_DISCOVERY_MECHANISM -DFORCE_STRUCT_ALIGN -DIOMTR_SETTING_LINUX_LIBAIO \
-    -I ../src layout.cpp -o layout && ./layout > layout-linux-x86_64.json
+../build/bin/iometer-layout > layout-linux-x86_64.json   # Windows: layout-windows-x64.json
 
 # terminal 1
 python3 run_benchmark.py --mount / --size-mb 256 --block 4096 --reads 70 --random 100 --qd 8
 # terminal 2
-../src/dynamo -i 127.0.0.1 -m 127.0.0.1
+../build/bin/dynamo -i 127.0.0.1 -m 127.0.0.1
 ```
+
+On Windows use `--mount C:` (or any drive letter) and `dynamo.exe`, which asks for
+administrator rights when it starts. `ci_smoke.py` does both steps in one go; CI runs it
+on Linux and Windows for every push.
 
 `run_benchmark.py` only tests filesystems: Dynamo writes a test file called `iobw.tst`
 at the root of that filesystem and does not touch anything else. Delete it afterwards
@@ -59,10 +68,9 @@ The test sequence the old GUI uses (`GalileoView::Go`, `StartTest`, `StopTest`):
 
 ## Layout differs between builds
 
-Windows builds of Dynamo don't define `FORCE_STRUCT_ALIGN`, which adds padding bytes to
-`Data_Message`, `Target_Results` and others. Don't hard-code offsets: compile `layout.cpp`
-with the Windows build's flags (MSVC) to get `layout-windows-x64.json`, and pick the file
-by the `Data_Message` size seen at login.
+Struct sizes can differ between platforms and compilers (for example `long` is 4 bytes on
+Windows and 8 on Linux). Don't hard-code offsets: CMake builds `iometer-layout` with
+exactly the same settings as Dynamo, so its JSON always matches the Dynamo next to it.
 
 ## Known gaps
 

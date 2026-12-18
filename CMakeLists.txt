@@ -45,9 +45,9 @@ if(WIN32)
     IOMTR_OSFAMILY_WINDOWS
     _PULSAR_
     _CONSOLE
-    # Was WINVER=0x0502 (Windows XP / Server 2003). Windows 7 is the oldest
-    # version current Visual Studio and the Windows SDK still target.
-    WINVER=0x0601
+    # Minimum Windows version: Windows 7 (was WINVER=0x0502, XP / Server 2003).
+    # Set only _WIN32_WINNT; SDKDDKVer.h (via src/targetver.h) derives WINVER
+    # from it. Setting both separately made MFC define some structs twice.
     _WIN32_WINNT=0x0601
     NOMINMAX
     _CRT_SECURE_NO_WARNINGS

@@ -410,6 +410,11 @@ using namespace std;
 #if defined(IOMTR_OSFAMILY_WINDOWS)
 
 // All references to types
+#if defined(_MSC_VER) && (_MSC_VER >= 1600)
+// Visual Studio 2010 and later ship <stdint.h>; its int8_t is 'signed char',
+// which conflicts with the __int8 ('char') typedefs below.
+#include <stdint.h>
+#else
 typedef          __int64    int64_t;
 typedef unsigned __int64   uint64_t;
 typedef          __int32    int32_t;
@@ -418,6 +423,7 @@ typedef          __int16    int16_t;
 typedef unsigned __int16   uint16_t;
 typedef          __int8      int8_t;
 typedef unsigned __int8     uint8_t;
+#endif
 
 #ifndef LONG_PTR
   #if defined(IOMTR_OS_WIN32)

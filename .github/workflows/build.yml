@@ -59,7 +59,8 @@ jobs:
 
       - name: Generate the bridge layout
         shell: cmd
-        run: build\bin\Release\iometer-layout.exe > bridge\layout-windows-x64.json
+        run: |
+          build\bin\Release\iometer-layout.exe > bridge\layout-windows-x64.json
 
       - uses: actions/setup-python@v5
         with:
@@ -67,7 +68,8 @@ jobs:
 
       - name: Smoke test (5 s benchmark through the bridge)
         working-directory: bridge
-        run: python ci_smoke.py --dynamo ..\build\bin\Release\dynamo.exe --layout layout-windows-x64.json --mount C:
+        run: |
+          python ci_smoke.py --dynamo ..\build\bin\Release\dynamo.exe --layout layout-windows-x64.json --mount C:
 
       - uses: actions/upload-artifact@v4
         if: always()

@@ -10,6 +10,9 @@ static bool first;
 #define F(T, f) printf(", \"%s\": %zu", #f, offsetof(T, f))
 #define END() printf("}")
 #define C(name) printf(",\n  \"%s\": %lld", #name, (long long)(name))
+// Target type codes are enums with the top bit set. MSVC treats them as signed
+// int (negative), GCC as unsigned; always print them as unsigned 32-bit values.
+#define CT(name) printf(",\n  \"%s\": %llu", #name, (unsigned long long)(unsigned int)(name))
 
 int main() {
 	printf("{\"structs\": {");
@@ -45,7 +48,7 @@ int main() {
 	C(MANAGER); C(ALL_WORKERS); C(IOERROR); C(MAX_TARGETS); C(MAX_ACCESS_SPECS); C(MAX_CPUS);
 	C(CPU_RESULTS); C(LATENCY_BIN_SIZE); C(FIRST_SNAPSHOT); C(LAST_SNAPSHOT); C(MAX_NAME);
 	C(MAX_NETWORK_NAME); C(MAX_WORKER_NAME); C(MAX_VERSION_LENGTH); C(CPU_TOTAL_UTILIZATION);
-	C(GenericDiskType); C(PhysicalDiskType); C(LogicalDiskType);
+	CT(GenericDiskType); CT(PhysicalDiskType); CT(LogicalDiskType);
 	C(DATA_PATTERN_REPEATING_BYTES); C(DATA_PATTERN_PSEUDO_RANDOM); C(DATA_PATTERN_FULL_RANDOM);
 	printf("\n}}\n");
 	return 0;

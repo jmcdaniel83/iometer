@@ -61,6 +61,7 @@ jobs:
         shell: cmd
         run: |
           build\bin\Release\iometer-layout.exe > bridge\layout-windows-x64.json
+          type bridge\layout-windows-x64.json
 
       - uses: actions/setup-python@v5
         with:

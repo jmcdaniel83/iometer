@@ -24,6 +24,11 @@ class Layout:
             d = json.load(f)
         self.s = d["structs"]
         self.c = d["constants"]
+        # Target type codes have the top bit set; older layouts from MSVC builds
+        # stored them as negative numbers. Targets are read as unsigned, so match.
+        for k, v in self.c.items():
+            if k.endswith("Type"):
+                self.c[k] = v & 0xFFFFFFFF
 
     def size(self, struct_name: str) -> int:
         return self.s[struct_name]["_size"]
